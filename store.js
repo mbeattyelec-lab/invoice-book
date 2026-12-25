@@ -35,9 +35,11 @@ const TYPES={pdf:'application/pdf',csv:'text/csv',json:'application/json'};
 /* phones get the share sheet (Mail, WhatsApp, Files); computers get a normal download */
 async function save({filename,data}){const type=TYPES[filename.split('.').pop()],f=new File([data],filename,{type});
  if(phone&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){throw e.name==='AbortError'?{code:'declined'}:e}return{status:'saved'}}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return{status:'saved'}}
+ toDisk(filename,f);return{status:'saved'}}
+function toDisk(filename,data){const f=data instanceof File?data:new File([data],filename,{type:TYPES[filename.split('.').pop()]});
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const KEY=/^(?:(?:invoices|clients|items)\/\w{1,40}|business\/main)$/;
-window.local={phone,
+window.local={phone,android:/Android/.test(navigator.userAgent),toDisk,
  dump:()=>tx('readonly',(s,all)=>({app:'invoice-book',version:1,made:new Date().toISOString(),docs:Object.fromEntries([...all].filter(([k])=>KEY.test(k)))})),
  check(b){const e=Object.entries(b?.docs||{}),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(b?.app!=='invoice-book'||!obj(b.docs)||!e.every(([k,v])=>KEY.test(k)&&obj(v)&&(!k.startsWith('invoices/')||Array.isArray(v.lines)&&v.lines.every(obj))&&(!k.startsWith('clients/')||typeof v.name==='string')&&(!k.startsWith('items/')||typeof v.d==='string')))throw err('That is not an Invoice book backup.');

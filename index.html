@@ -82,10 +82,13 @@ dialog{border:0;border-top:10px solid var(--red);background:var(--bg);color:var(
 dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top:20px}
 #err{color:var(--redtext);font-weight:600;margin:12px 0 0}
 #toast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:600;z-index:9}
+#peek{display:none}
+.done{background:#dff5d8;color:#000;padding:14px 16px;margin-bottom:16px}.done b{display:block;font-size:19px}
+.row i{font-style:normal;color:var(--grey);margin-left:10px}
 #toast:empty{display:none}
 #logo{max-width:200px;max-height:90px;background:#fff;display:block;margin:6px 0}
-@media(max-width:860px){.ed{grid-template-columns:minmax(0,1fr)}.ed aside{position:static}}
-@media(max-width:600px){.sums{grid-template-columns:1fr 1fr}.sums div:first-child{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) auto}.row>:nth-child(3){grid-column:1}.row>:nth-child(2){grid-column:1;grid-row:2}.row .amt{grid-column:2;grid-row:1}.row.three{grid-template-columns:minmax(0,1fr)}.row.three>*{grid-area:auto!important;text-align:left}.find,.two{grid-template-columns:minmax(0,1fr)}.line>*,.novat .line>*{grid-column:span 6}table{font-size:14px}}
+@media(max-width:860px){.ed{grid-template-columns:minmax(0,1fr)}.ed aside{position:static}.ed aside .acts{display:none}#peek{display:flex;position:sticky;bottom:0;margin:20px -16px 0;padding:10px 16px;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);border-top:3px solid var(--ink)}#peek b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}#toast{bottom:90px}}
+@media(max-width:600px){.sums{grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:16px}.sums div:first-child b{font-size:44px}.sums b{font-size:20px}.sums{font-size:15px;line-height:1.3}.sums div:first-child{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) auto}.row>:nth-child(3){grid-column:1}.row>:nth-child(2){grid-column:1;grid-row:2}.row .amt{grid-column:2;grid-row:1}.row.three{grid-template-columns:minmax(0,1fr)}.row.three>*{grid-area:auto!important;text-align:left}.find,.two{grid-template-columns:minmax(0,1fr)}.line>*,.novat .line>*{grid-column:span 6}table{font-size:14px}}
 </style></head><body>
 <header><div class="bar"><strong>Invoice book</strong><nav id="nav" aria-label="Sections">
 <a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a></nav></div></header>
@@ -97,12 +100,12 @@ dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top
 <section id="v-invoices" hidden>
 <div class="top"><h1>Invoices</h1><button class="go" data-a="new">New invoice</button></div>
 <div class="note" id="inst" hidden><p>Install this so it opens like an app.</p><button data-a="install">Install</button></div>
-<div class="note" id="bak" hidden><p>Your invoices are only on this device. Save a backup in case you lose it.</p><button data-a="backup">Back up now</button></div>
 <div class="note" id="setup" hidden><p>Your name, address and bank details go on every invoice.</p><button data-go="business">Add my details</button></div>
 <div class="first" id="first" hidden><b id="firstNo"></b><p>This will be your first invoice. Each one after it takes the next number by itself.</p><button data-a="new">Write it now</button></div>
 <div id="book"><div class="sums"><div><b id="sOwed"></b>owed to you</div><div><b id="sLate" class="late"></b>overdue</div><div><b id="sPaid"></b><span id="sYear"></span></div></div>
-<div class="find"><label>Search<input id="q" type="search" placeholder="Client, number or job"></label><label>Show<select id="f"><option value="">All invoices</option><option value="open">Not paid yet</option><option value="late">Overdue</option><option value="paid">Paid</option><option value="draft">Drafts</option><option value="void">Void</option></select></label></div>
-<div id="list"></div><div class="acts" style="margin-top:20px"><button data-a="csv" id="csvB">Download list for accountant (CSV)</button></div></div>
+<div class="find" id="find"><label>Search<input id="q" type="search" placeholder="Client, number or job"></label><label>Show<select id="f"><option value="">All invoices</option><option value="open">Not paid yet</option><option value="late">Overdue</option><option value="paid">Paid</option><option value="draft">Drafts</option><option value="void">Void</option></select></label></div>
+<p class="hint" style="margin-bottom:8px">Tap an invoice to see it, send it or mark it paid.</p><div id="list"></div><div class="acts" style="margin-top:20px"><button data-a="csv" id="csvB">Download list for accountant (CSV)</button></div></div>
+<div class="note" id="bak" style="margin-top:24px" hidden><p>Your invoices are only on this device. Save a backup in case you lose it.</p><button data-a="backup">Back up now</button></div>
 </section>
 
 <section id="v-edit" hidden>
@@ -120,10 +123,11 @@ dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top
 <label>CIS deduction<select id="e-cis"><option value="0">None</option><option value="20">20% of labour</option><option value="30">30% of labour</option></select><small>Only when working for a contractor under CIS. To have it fill in by itself, set it on the client.</small></label>
 <label class="check vatonly"><input type="checkbox" id="e-rc"> <span>VAT reverse charge<small>For VAT-registered building firms who account for the VAT themselves.</small></span></label>
 <label class="wide">Note on the invoice (optional)<textarea id="e-notes" maxlength="1500"></textarea></label></div></div>
-<aside><dl id="eSum"></dl><div class="acts" style="margin-top:18px"><button class="go" data-a="preview" style="flex:1">Check and issue</button></div><p class="hint" style="margin-top:12px">Drafts save as you type. The number is given when you issue it.</p></aside></div>
+<aside><dl id="eSum"></dl><div class="acts" style="margin-top:18px"><button class="go" data-a="preview" style="flex:1">Preview invoice</button></div><p class="hint" style="margin-top:12px">Drafts save as you type. The number is given when you issue it.</p></aside></div>
+<div id="peek"><span>To pay <b id="peekT"></b></span><button class="go" data-a="preview">Preview invoice</button></div>
 </section>
 
-<section id="v-inv" hidden><div class="top"><h1 id="iT"></h1><div class="acts" id="iActs"></div></div><p id="iNote"></p><div class="paper" id="paper"></div><div class="pays" id="pays"></div></section>
+<section id="v-inv" hidden><div class="top"><h1 id="iT"></h1><div class="acts" id="iActs"></div></div><div class="done" id="done" role="status" hidden><b id="doneT"></b>It is saved in this app under Invoices, where you can open it again any time. Next, send it to your client.</div><p id="iNote"></p><div class="paper" id="paper"></div><div class="pays" id="pays"></div></section>
 
 <section id="v-clients" hidden><div class="top"><h1>Clients</h1><button class="go" data-a="client">Add client</button></div><label style="margin-bottom:14px">Search<input id="cq" type="search" placeholder="Name, town or phone"></label><div id="cList"></div></section>
 
@@ -174,7 +178,7 @@ const termOpts=TERMS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')
 const VATS=[20,5,0];
 const CIS=[[0,'None'],[20,'20% of labour'],[30,'30% of labour']];
 const D={invoices:new Map(),clients:new Map(),items:new Map(),biz:{}};
-let db=null,dl=null,ready=false,ed=null,view='',cur='',logo='',bizDirty=false,dlg=null,busy=false,lastHash='';
+let justDone='';let db=null,dl=null,ready=false,ed=null,view='',cur='',logo='',bizDirty=false,dlg=null,busy=false,lastHash='';
 
 /* sums, all in pence */
 const vatOn=v=>v.seller?!!v.seller.vat:!!D.biz.vat;
@@ -221,10 +225,10 @@ function drawList(){const all=[...D.invoices.entries()],none=!all.length;
  const t=new Date(),y=t.getFullYear()-(t<new Date(t.getFullYear(),3,6)?1:0),from=y+'-04-06';let owed=0,late=0,paid=0;
  for(const[,v]of all){if(v.status!=='issued')continue;const c=calc(v),s=state(v);if(c.left>0)owed+=c.left;if(s==='late')late+=c.left;for(const p of v.payments||[])if(p.date>=from)paid+=p.amount}
  $('sOwed').textContent=gbp(owed);$('sLate').textContent=gbp(late);$('sLate').className=late?'late':'';$('sPaid').textContent=gbp(paid);$('sYear').textContent='received since 6 April '+y;
- const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+ const q=$('q').value.trim().toLowerCase(),f=$('f').value;$('find').hidden=all.length<6&&!q&&!f;
  const rows=all.filter(([,v])=>{const s=state(v);return(!f||s===f||(f==='open'&&s==='late'))&&(!q||[v.label,clientOf(v)?.name,v.site,v.ref,...(v.lines||[]).map(l=>l.d)].join(' ').toLowerCase().includes(q))})
   .sort(([,a],[,b])=>(a.num?1:0)-(b.num?1:0)||(b.num||0)-(a.num||0)||(b.made||0)-(a.made||0));
- $('list').innerHTML=rows.map(([id,v])=>{const s=state(v),c=calc(v);return`<button class="row" data-go="${s==='draft'?'edit':'inv'}-${esc(id)}"><b>${esc(v.label||'Draft')}</b><span>${esc(clientOf(v)?.name||'No client yet')}<small>${esc(v.site||v.lines?.[0]?.d||'')}</small></span><span class="${s==='late'?'late':''}">${WORD[s]}<small>${s==='draft'||s==='void'?'':s==='paid'?'Issued '+nice(v.date):'Due '+nice(dueOf(v))}</small></span><span class="amt">${gbp(s==='open'||s==='late'?c.left:c.due)}</span></button>`}).join('')||'<p>Nothing matches. Clear the search or choose All invoices.</p>'}
+ $('list').innerHTML=rows.map(([id,v])=>{const s=state(v),c=calc(v);return`<button class="row" data-go="${s==='draft'?'edit':'inv'}-${esc(id)}"><b>${esc(v.label||'Draft')}</b><span>${esc(clientOf(v)?.name||'No client yet')}<small>${esc(v.site||v.lines?.[0]?.d||'')}</small></span><span class="${s==='late'?'late':''}">${WORD[s]}<small>${s==='draft'||s==='void'?'':s==='paid'?'Issued '+nice(v.date):'Due '+nice(dueOf(v))}</small></span><span class="amt">${gbp(s==='open'||s==='late'?c.left:c.due)}<i aria-hidden="true">›</i></span></button>`}).join('')||'<p>Nothing matches. Clear the search or choose All invoices.</p>'}
 
 function drawClients(){const q=$('cq').value.trim().toLowerCase(),owed={};
  for(const v of D.invoices.values())if(v.status==='issued'){const l=calc(v).left;if(l>0)owed[v.clientId]=(owed[v.clientId]||0)+l}
@@ -246,7 +250,7 @@ function openEd(){show('edit');clientOpts();$('e-terms').innerHTML=termOpts;$('e
 function drawLines(){$('lines').innerHTML=ed.lines.map((l,i)=>`<div class="line" data-i="${i}"><label class="d">Description<input id="l${i}-d" data-k="d" maxlength="400" value="${esc(l.d)}"></label><label>Quantity<input id="l${i}-q" data-k="q" inputmode="decimal" value="${esc(l.q)}"></label><label>Price each, £<input id="l${i}-p" data-k="p" inputmode="decimal" value="${esc(l.p)}"></label><label>Type<select id="l${i}-k" data-k="k"><option value="L">Labour</option><option value="M"${l.k==='M'?' selected':''}>Materials</option></select></label><label class="vat">VAT<select id="l${i}-v" data-k="v">${VATS.map(r=>`<option value="${r}"${num(l.v)===r?' selected':''}>${r}%</option>`).join('')}</select></label><div class="end"><span id="l${i}-t"></span><button class="bare" data-a="rmline" data-i="${i}">Remove</button></div></div>`).join('')}
 const sumRows=c=>[['Subtotal',c.net,c.on||c.cis],...(c.rc?[]:c.rates.map(x=>[`VAT ${x.r}%`,x.vat,1])),['Total',c.total,c.cis],['CIS deduction',-c.cis,c.cis]].filter(r=>r[2]);
 function sums(){const c=calc(ed);ed.lines.forEach((l,i)=>{const e=$('l'+i+'-t');if(e)e.textContent=gbp(lineNet(l))});
- $('eSum').innerHTML=sumRows(c).map(r=>`<dt>${r[0]}</dt><dd>${gbp(r[1])}</dd>`).join('')+`<dt class="big">To pay</dt><dd class="big">${gbp(c.due)}</dd>`}
+ $('eSum').innerHTML=sumRows(c).map(r=>`<dt>${r[0]}</dt><dd>${gbp(r[1])}</dd>`).join('')+`<dt class="big">To pay</dt><dd class="big">${gbp(c.due)}</dd>`;$('peekT').textContent=gbp(c.due)}
 let st,chain=Promise.resolve(true);
 function touch(){sums();$('saved').textContent='Saving';clearTimeout(st);st=setTimeout(save,900)}
 function save(){clearTimeout(st);st=0;const e=ed;if(!e)return chain;const{id,stored,...body}=structuredClone(e);
@@ -269,11 +273,11 @@ const bankLines=(s,v)=>s.acno?[s.acname,s.bank,s.sort?'Sort code '+s.sort:'','Ac
 const facts=v=>[['Invoice date',nice(dateOf(v))],['Payment due',nice(dueOf(v))],['Work done',nice(v.work)],['Your order no.',v.ref]].filter(x=>x[1]);
 const rcText=c=>`Reverse charge: customer to account for the VAT to HMRC. VAT due: ${c.rates.filter(x=>x.r).map(x=>`${gbp(x.vat)} at ${x.r}%`).join(', ')}.`;
 function drawInv(){const v=D.invoices.get(cur);if(!v)return go('invoices');const s=state(v),c=calc(v),S=seller(v),C=clientOf(v),dr=s==='draft';
- $('iT').textContent=dr?'Check it over':v.label;
+ $('iT').textContent=dr?'Preview':v.label;$('done').hidden=justDone!==cur||s==='void';$('doneT').textContent=v.label+' is done';
  const b=(a,t,g)=>`<button data-a="${a}"${g?' class="go"':''}>${t}</button>`;
- $('iActs').innerHTML=dr?b('issue','Issue as '+esc(label(nextNo())),1)+b('edit','Edit')+b('del','Delete draft'):(dl?b('pdf',window.local.phone?'Send or save PDF':'Download PDF',s!=='paid'&&s!=='void'):'')+(s==='open'||s==='late'?b('msg',s==='late'?'Copy reminder':'Copy message')+b('pay','Record payment'):'')+b('dup','Copy to new')+(s!=='void'&&!c.paid?b('void','Void'):'');
+ $('iActs').innerHTML=dr?b('issue','Issue as '+esc(label(nextNo())),1)+b('edit','Edit')+b('del','Delete draft'):(dl?b('pdf',window.local.android?'Send PDF':window.local.phone?'Send or save PDF':'Download PDF',s!=='paid'&&s!=='void')+(window.local.android?b('keep','Save to phone'):''):'')+(s==='open'||s==='late'?b('msg',s==='late'?'Copy reminder':'Copy message')+b('pay','Record payment'):'')+b('dup','Copy to new')+(s!=='void'&&!c.paid?b('void','Void'):'');
  const p=dr?problems(v):[];
- $('iNote').className=p.length||s==='late'?'late':'';$('iNote').textContent=dr?(p.join(' ')||'Once issued, the number is fixed and the invoice is locked.'):s==='void'?'Void. The number stays used so your sequence has no gaps.':s==='paid'?'Paid in full.':`${gbp(c.left)} ${s==='late'?'overdue since':'due by'} ${nice(dueOf(v))}.${C?.email?' Send to '+C.email+'.':''}`;
+ $('iNote').className=p.length||s==='late'?'late':'';$('iNote').textContent=dr?(p.join(' ')||'This is how your client will see it. Once issued, the number is fixed and the invoice is locked.'):s==='void'?'Void. The number stays used so your sequence has no gaps.':s==='paid'?'Paid in full.':`${gbp(c.left)} ${s==='late'?'overdue since':'due by'} ${nice(dueOf(v))}.${C?.email?' Send to '+C.email+'.':''}`;
  const sh=c.on?`<th>VAT</th>`:'',pre=a=>`<div class="pre">${esc(a.join('\n'))}</div>`,bank=bankLines(S,v);
  $('paper').innerHTML=`<div class="head"><div>${D.biz.logo?`<img src="${esc(D.biz.logo)}" alt="">`:''}<b>${esc(S.name||'Your business name')}</b>${pre(sellerLines(S,v))}</div><div><span>${s==='void'?'Void invoice':'Invoice'}</span><div class="no">${esc(v.label||'Draft')}</div>${pre(facts(v).map(x=>x.join(': ')))}</div></div>
  <div class="two"><div><h3>Invoice to</h3><b>${esc(C?.name||'No client chosen')}</b>${pre([C?.contact,C?.addr,C?.vatno?'VAT no. '+C.vatno:''].filter(Boolean))}</div>${v.site?`<div><h3>Job</h3>${esc(v.site)}</div>`:''}</div>
@@ -294,7 +298,7 @@ async function issue(id){if(busy)return;busy=true;try{
  const n=Math.max(num(bz.data()?.next)||1,(top.docs[0]?.data().num||0)+1,top_()+1),{logo:_,next,prefix,...s}=D.biz,date=dateOf(v);
  if(Date.now()-t0>20000)throw say('The connection was too slow, so the number was not given out. Try again.');
  await ref.update({num:n,label:(bz.data()?.prefix??'INV-')+String(n).padStart(4,'0'),status:'issued',date,due:plus(date,num(v.terms)),issuedAt:Date.now(),lines:v.lines.filter(l=>l.d.trim()||lineNet(l)),seller:s,client:structuredClone(clientOf(v)),payments:[]});
- ed=null;toast('Issued. Now send the PDF.')
+ ed=null;justDone=id
  }catch(e){toast(why(e))}finally{busy=false}}
 
 function message(v){const s=seller(v),c=calc(v),C=clientOf(v),b=bankLines(s,v),late=state(v)==='late';
@@ -323,6 +327,7 @@ function pdf(v){const J=window.jspdf?.jsPDF;if(!J)throw say('The PDF maker has n
  if(c.rc){para(rcText(c));y+=4}if(v.notes){para(v.notes);y+=4}const b=bankLines(S,v);if(b.length){room(b.length*4.8+6);para('Pay by bank transfer',1);para(b.join('\n'))}
  const n=d.getNumberOfPages();if(n>1)for(let i=1;i<=n;i++){d.setPage(i);f(8);d.text(`${cl(v.label)}, page ${i} of ${n}`,R,290,{align:'right'})}
  return d.output('blob')}
+const fileOf=v=>`${v.label} ${v.client?.name||''}`.replace(/[^\w &-]+/g,'-').trim()+'.pdf';
 async function give(filename,make){try{await dl.save({filename,data:make()});toast('Done: '+filename);return true}catch(e){if(e?.code==='declined')return;toast(e?.say||(e?.code==='host_unavailable'?'This device cannot save files.':'The file could not be saved. Try again.'))}}
 function csv(){const q=s=>{s=String(s??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},m=p=>(p/100).toFixed(2);
  return'\ufeff'+[['Number','Status','Date','Due','Client','Job','Net','VAT','Total','CIS deducted','To pay','Paid','Balance'],...[...D.invoices.values()].filter(v=>v.num).sort((a,b)=>a.num-b.num).map(v=>{const c=calc(v);return[v.label,WORD[state(v)],v.date,v.due,v.client?.name,v.site,m(c.net),m(c.vat),m(c.total),m(c.cis),m(c.due),m(c.paid),m(c.left)]})].map(r=>r.map(q).join(',')).join('\r\n')}
@@ -372,7 +377,8 @@ const A={look(){looking=true;route()},install(){const p=prompt_;prompt_=null;p?.
  del:()=>ask('Delete this draft?','It has no number yet, so nothing is missing from your sequence.','Delete draft',async()=>{const id=cur;await flush();await db.doc('invoices/'+id).delete();D.invoices.delete(id);ed=null;go('invoices')}),
  void:()=>ask('Void '+D.invoices.get(cur).label+'?','Use this for a mistake. It stays in your list marked void, and its number is not used again. To correct it, use Copy to new.','Void invoice',()=>db.doc('invoices/'+cur).update({status:'void'})),
  dup:()=>newInv(D.invoices.get(cur)),unpay(b){const i=+b.dataset.i,id=cur;ask('Remove this payment?','The invoice goes back to showing that amount as owed.','Remove payment',()=>db.doc('invoices/'+id).update({payments:D.invoices.get(id).payments.filter((_,j)=>j!==i)}))},
- pdf(){const v=D.invoices.get(cur);return give(`${v.label} ${v.client?.name||''}`.replace(/[^\w &-]+/g,'-').trim()+'.pdf',()=>pdf(v))},
+ pdf(){const v=D.invoices.get(cur);return give(fileOf(v),()=>pdf(v))},
+ async keep(){const v=D.invoices.get(cur);try{window.local.toDisk(fileOf(v),pdf(v));toast('Saved to your phone. Look in Downloads.')}catch(e){toast(why(e))}},
  async msg(){try{await navigator.clipboard.writeText(message(D.invoices.get(cur)));toast('Copied. Paste it into your email or text.')}catch{toast('Copying is blocked here.')}},
  csv:()=>give('invoices-'+iso()+'.csv',csv)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-go]');if(!b)return;if(b.dataset.go)go(b.dataset.go);else A[b.dataset.a](b)});
