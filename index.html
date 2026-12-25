@@ -117,7 +117,7 @@ dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top
 <h2>What are you charging for?</h2><div id="lines"></div>
 <div class="acts" style="border-top:1px solid var(--line);padding-top:14px"><button data-a="addline">Add a line</button><select id="e-price" aria-label="Add from price list" style="width:auto;flex:1 1 200px;margin:0"></select></div>
 <h2>Extras</h2><div class="two">
-<label>CIS deduction<select id="e-cis"><option value="0">None</option><option value="20">20% of labour</option><option value="30">30% of labour</option></select><small>Only when working for a contractor under CIS.</small></label>
+<label>CIS deduction<select id="e-cis"><option value="0">None</option><option value="20">20% of labour</option><option value="30">30% of labour</option></select><small>Only when working for a contractor under CIS. To have it fill in by itself, set it on the client.</small></label>
 <label class="check vatonly"><input type="checkbox" id="e-rc"> <span>VAT reverse charge<small>For VAT-registered building firms who account for the VAT themselves.</small></span></label>
 <label class="wide">Note on the invoice (optional)<textarea id="e-notes" maxlength="1500"></textarea></label></div></div>
 <aside><dl id="eSum"></dl><div class="acts" style="margin-top:18px"><button class="go" data-a="preview" style="flex:1">Check and issue</button></div><p class="hint" style="margin-top:12px">Drafts save as you type. The number is given when you issue it.</p></aside></div>
@@ -141,6 +141,7 @@ dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top
 <label>Name on the account<input id="b-acname" maxlength="80"></label><label>Bank<input id="b-bank" maxlength="80"></label>
 <label>Sort code<input id="b-sort" inputmode="numeric" maxlength="10"></label><label>Account number<input id="b-acno" inputmode="numeric" maxlength="12"></label>
 <label>Usual payment terms<select id="b-terms"></select></label></div>
+<h2>CIS</h2><label style="max-width:360px">UTR, if you work under CIS<input id="b-utr" inputmode="numeric" maxlength="16"><small>Your 10-digit tax reference. Only printed on invoices with a CIS deduction.</small></label>
 <h2>Numbering</h2><div class="two"><label>Letters before the number<input id="b-prefix" maxlength="12"></label>
 <label>Next invoice number<input id="b-next" type="number" min="1" step="1" required><small>Carry on from your last paper invoice if you have one.</small></label></div>
 <h2>VAT</h2><label class="check"><input type="checkbox" id="b-vat"> I am VAT registered</label>
@@ -171,6 +172,7 @@ const mint=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const TERMS=[[0,'On receipt'],[7,'7 days'],[14,'14 days'],[30,'30 days'],[60,'60 days']];
 const termOpts=TERMS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 const VATS=[20,5,0];
+const CIS=[[0,'None'],[20,'20% of labour'],[30,'30% of labour']];
 const D={invoices:new Map(),clients:new Map(),items:new Map(),biz:{}};
 let db=null,dl=null,ready=false,ed=null,view='',cur='',logo='',bizDirty=false,dlg=null,busy=false,lastHash='';
 
@@ -253,7 +255,7 @@ const flush=()=>st?save():chain;
 $('edForm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!ed)return;
  if(k){ed.lines[t.closest('.line').dataset.i][k]=k==='v'?num(t.value):t.value;return touch()}
  const f=t.id.slice(2);
- if(f==='client'){if(t.value==='+'){t.value=ed.clientId;return form('client')}ed.clientId=t.value;const c=D.clients.get(t.value);if(c?.terms!=null&&c.terms!==''){ed.terms=num(c.terms);$('e-terms').value=ed.terms}}
+ if(f==='client'){if(t.value==='+'){t.value=ed.clientId;return form('client')}ed.clientId=t.value;const c=D.clients.get(t.value);if(c?.terms!=null&&c.terms!==''){ed.terms=num(c.terms);$('e-terms').value=ed.terms}if(c){ed.cis=num(c.cis);$('e-cis').value=ed.cis}}
  else if(f==='price'){const x=D.items.get(t.value);t.value='';if(!x)return;const n={...blank(),d:x.d,p:x.p,k:x.k,v:x.v??20},l=ed.lines.at(-1);if(l&&!l.d&&!l.p)ed.lines.pop();ed.lines.push(n);drawLines()}
  else if(f==='rc')ed.rc=t.checked;else if(f==='terms'||f==='cis')ed[f]=num(t.value);else ed[f]=t.value;
  touch()});
@@ -262,7 +264,7 @@ $('edForm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!ed)r
 function problems(v){const p=[];if(!D.biz.name||!D.biz.addr)p.push('Add your business name and address under My business.');if(!clientOf(v))p.push('Choose a client.');
  const l=v.lines.filter(l=>l.d.trim()||lineNet(l));if(!l.length)p.push('Add at least one line.');if(l.some(l=>!l.d.trim()))p.push('Every line needs a description.');if(l.some(l=>/[^\d.,£\s-]/.test(l.q+l.p)||(!lineNet(l))))p.push('Every line needs a quantity and a price.');else if(l.length&&calc(v).due<=0)p.push('The total must be more than zero.');return p}
 const seller=v=>v.seller||D.biz;
-const sellerLines=s=>[s.legal&&s.legal!==s.name?s.legal:'',s.addr,s.phone,s.email,s.reg,s.cono?'Company no. '+s.cono:'',s.vat&&s.vatno?'VAT no. '+s.vatno:''].filter(Boolean);
+const sellerLines=(s,v)=>[s.legal&&s.legal!==s.name?s.legal:'',s.addr,s.phone,s.email,s.reg,s.cono?'Company no. '+s.cono:'',s.vat&&s.vatno?'VAT no. '+s.vatno:'',s.utr&&num(v.cis)?'UTR '+s.utr:''].filter(Boolean);
 const bankLines=(s,v)=>s.acno?[s.acname,s.bank,s.sort?'Sort code '+s.sort:'','Account '+s.acno,v.label?'Reference '+v.label:''].filter(Boolean):[];
 const facts=v=>[['Invoice date',nice(dateOf(v))],['Payment due',nice(dueOf(v))],['Work done',nice(v.work)],['Your order no.',v.ref]].filter(x=>x[1]);
 const rcText=c=>`Reverse charge: customer to account for the VAT to HMRC. VAT due: ${c.rates.filter(x=>x.r).map(x=>`${gbp(x.vat)} at ${x.r}%`).join(', ')}.`;
@@ -273,7 +275,7 @@ function drawInv(){const v=D.invoices.get(cur);if(!v)return go('invoices');const
  const p=dr?problems(v):[];
  $('iNote').className=p.length||s==='late'?'late':'';$('iNote').textContent=dr?(p.join(' ')||'Once issued, the number is fixed and the invoice is locked.'):s==='void'?'Void. The number stays used so your sequence has no gaps.':s==='paid'?'Paid in full.':`${gbp(c.left)} ${s==='late'?'overdue since':'due by'} ${nice(dueOf(v))}.${C?.email?' Send to '+C.email+'.':''}`;
  const sh=c.on?`<th>VAT</th>`:'',pre=a=>`<div class="pre">${esc(a.join('\n'))}</div>`,bank=bankLines(S,v);
- $('paper').innerHTML=`<div class="head"><div>${D.biz.logo?`<img src="${esc(D.biz.logo)}" alt="">`:''}<b>${esc(S.name||'Your business name')}</b>${pre(sellerLines(S))}</div><div><span>${s==='void'?'Void invoice':'Invoice'}</span><div class="no">${esc(v.label||'Draft')}</div>${pre(facts(v).map(x=>x.join(': ')))}</div></div>
+ $('paper').innerHTML=`<div class="head"><div>${D.biz.logo?`<img src="${esc(D.biz.logo)}" alt="">`:''}<b>${esc(S.name||'Your business name')}</b>${pre(sellerLines(S,v))}</div><div><span>${s==='void'?'Void invoice':'Invoice'}</span><div class="no">${esc(v.label||'Draft')}</div>${pre(facts(v).map(x=>x.join(': ')))}</div></div>
  <div class="two"><div><h3>Invoice to</h3><b>${esc(C?.name||'No client chosen')}</b>${pre([C?.contact,C?.addr,C?.vatno?'VAT no. '+C.vatno:''].filter(Boolean))}</div>${v.site?`<div><h3>Job</h3>${esc(v.site)}</div>`:''}</div>
  <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th>${sh}<th>Amount</th></tr></thead><tbody>${v.lines.map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(l.q)}</td><td>${gbp(pence(l.p))}</td>${c.on?`<td>${num(l.v)}%</td>`:''}<td>${gbp(lineNet(l))}</td></tr>`).join('')}</tbody></table>
  <dl>${sumRows(c).map(r=>`<dt>${r[0]}</dt><dd>${gbp(r[1])}</dd>`).join('')}${c.paid?`<dt>To pay</dt><dd>${gbp(c.due)}</dd><dt>Paid</dt><dd>${gbp(-c.paid)}</dd>`:''}<dt class="big">${c.paid?'Balance':'To pay'}</dt><dd class="big">${gbp(c.left)}</dd></dl>
@@ -306,7 +308,7 @@ function pdf(v){const J=window.jspdf?.jsPDF;if(!J)throw say('The PDF maker has n
  const block=(t,x,yy,w,h=4.8)=>{const a=d.splitTextToSize(cl(t),w);a.forEach((s,i)=>d.text(s,x,yy+i*h));return yy+a.length*h};
  d.setFillColor(0,0,0);d.rect(L,12,R-L,2.2,'F');y=22;let ly=y;
  if(D.biz.logo)try{const p=d.getImageProperties(D.biz.logo),k=Math.min(50/p.width,22/p.height);d.addImage(D.biz.logo,p.fileType,L,y-2,p.width*k,p.height*k);ly+=p.height*k+4}catch{}
- f(12,1);ly=block(S.name,L,ly,90,5.4);f(9.5);ly=block(sellerLines(S).join('\n'),L,ly,90,4.6);
+ f(12,1);ly=block(S.name,L,ly,90,5.4);f(9.5);ly=block(sellerLines(S,v).join('\n'),L,ly,90,4.6);
  f(10);d.text(v.status==='void'?'VOID INVOICE':'Invoice',122,y);f(21,1);let ry=block(v.label||'Draft',122,y+8,70,8)+0.5;f(9.5);
  for(const x of facts(v)){d.text(x[0],122,ry);const n=block(x[1],152,ry,40,4.6);ry=n+.4}
  y=Math.max(ly,ry)+8;f(9);d.setTextColor(90);d.text('Invoice to',L,y);if(v.site)d.text('Job',122,y);d.setTextColor(0);
@@ -326,14 +328,14 @@ function csv(){const q=s=>{s=String(s??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\
  return'\ufeff'+[['Number','Status','Date','Due','Client','Job','Net','VAT','Total','CIS deducted','To pay','Paid','Balance'],...[...D.invoices.values()].filter(v=>v.num).sort((a,b)=>a.num-b.num).map(v=>{const c=calc(v);return[v.label,WORD[state(v)],v.date,v.due,v.client?.name,v.site,m(c.net),m(c.vat),m(c.total),m(c.cis),m(c.due),m(c.paid),m(c.left)]})].map(r=>r.map(q).join(',')).join('\r\n')}
 
 /* pop-up forms */
-const F={client:{t:'client',c:'clients',f:[['name','Name or company',1],['contact','Contact name'],['addr','Address','area'],['email','Email','email'],['phone','Phone','tel'],['vatno','VAT number (if they have one)'],['terms','Payment terms','terms']]},
+const F={client:{t:'client',c:'clients',f:[['name','Name or company',1],['contact','Contact name'],['addr','Address','area'],['email','Email','email'],['phone','Phone','tel'],['vatno','VAT number (if they have one)'],['terms','Payment terms','terms'],['cis','CIS deduction','cis']]},
  item:{t:'price list item',c:'items',f:[['d','Description',1],['p','Price each, £',1],['k','Type','kind'],['v','VAT rate','vat']]},
  pay:{f:[['amount','Amount, £',1],['date','Date paid','date'],['how','How they paid','how']]}};
 const opts=(a,s)=>a.map(([v,t])=>`<option value="${v}"${String(s)===String(v)?' selected':''}>${t}</option>`).join('');
 function form(kind,id='',vals){const k=F[kind],x=vals||(kind==='pay'?{amount:(calc(D.invoices.get(id)).left/100).toFixed(2),date:iso()}:(D[k.c].get(id)||{terms:D.biz.terms??14,v:20}));dlg={kind,id};
  $('dT').textContent=kind==='pay'?'Record payment':(id?'Edit ':'Add ')+k.t;
  $('dB').innerHTML='<div class="two">'+k.f.map(([n,l,t])=>{const v=x[n]??'',at=`id="d-${n}" name="${n}"`;if(t==='vat'&&!D.biz.vat)return`<input type="hidden" name="v" value="${num(v)}">`;
-  return`<label${n==='name'||n==='addr'||n==='d'?' class="wide"':''}>${l}${t==='area'?`<textarea ${at} maxlength="400">${esc(v)}</textarea>`:t==='terms'?`<select ${at}>${opts(TERMS,v)}</select>`:t==='kind'?`<select ${at}>${opts([['L','Labour'],['M','Materials']],v)}</select>`:t==='vat'?`<select ${at}>${opts(VATS.map(r=>[r,r+'%']),v)}</select>`:t==='how'?`<select ${at}>${opts(['Bank transfer','Cash','Card','Cheque'].map(s=>[s,s]),v)}</select>`:`<input ${at} type="${typeof t==='string'?t:'text'}"${n==='p'||n==='amount'?' inputmode="decimal"':''}${t===1||t==='date'?' required':''} maxlength="200" value="${esc(v)}">`}</label>`}).join('')+'</div>';
+  return`<label${n==='name'||n==='addr'||n==='d'?' class="wide"':''}>${l}${t==='area'?`<textarea ${at} maxlength="400">${esc(v)}</textarea>`:t==='terms'?`<select ${at}>${opts(TERMS,v)}</select>`:t==='cis'?`<select ${at}>${opts(CIS,num(v))}</select><small>Fills in on each new invoice for them.</small>`:t==='kind'?`<select ${at}>${opts([['L','Labour'],['M','Materials']],v)}</select>`:t==='vat'?`<select ${at}>${opts(VATS.map(r=>[r,r+'%']),v)}</select>`:t==='how'?`<select ${at}>${opts(['Bank transfer','Cash','Card','Cheque'].map(s=>[s,s]),v)}</select>`:`<input ${at} type="${typeof t==='string'?t:'text'}"${n==='p'||n==='amount'?' inputmode="decimal"':''}${t===1||t==='date'?' required':''} maxlength="200" value="${esc(v)}">`}</label>`}).join('')+'</div>';
  openDlg('Save',!!id&&kind!=='pay')}
 function ask(t,p,ok,act){dlg={kind:'ask',act};$('dT').textContent=t;$('dB').innerHTML=`<p>${esc(p)}</p>`;openDlg(ok,false)}
 function openDlg(ok,del){$('err').textContent='';$('dOk').textContent=ok;$('dOk').disabled=false;$('dDel').hidden=!del;if(!$('dlg').open)$('dlg').showModal()}
@@ -342,19 +344,19 @@ $('dDel').onclick=()=>{const{kind,id}=dlg;ask('Delete this '+F[kind].t+'?',kind=
 $('df').addEventListener('submit',async e=>{e.preventDefault();const g=dlg;if(!g)return;$('err').textContent='';const x=Object.fromEntries(new FormData($('df')));for(const k in x)x[k]=x[k].trim();let f;
  if(g.kind==='ask')f=g.act;
  else if(g.kind==='pay'){const v=D.invoices.get(g.id),a=pence(x.amount),l=calc(v).left;if(a<=0||a>l)return $('err').textContent=`Enter an amount up to ${gbp(l)}.`;f=()=>db.doc('invoices/'+g.id).update({payments:[...(v.payments||[]),{date:x.date,amount:a,how:x.how}]})}
- else{if(!(x.name??x.d))return $('err').textContent='Fill in the first box.';if(g.kind==='client')x.terms=num(x.terms);else{if(!pence(x.p))return $('err').textContent='Enter a price, such as 45 or 45.50.';x.p=(pence(x.p)/100).toFixed(2);x.v=num(x.v)}
-  const id=g.id||mint(),c=F[g.kind].c;f=async()=>{await db.doc(c+'/'+id).set(x);D[c].set(id,x);if(g.kind==='client'&&view==='edit'&&ed){ed.clientId=id;ed.terms=x.terms;$('e-terms').value=x.terms;clientOpts();touch()}}}
+ else{if(!(x.name??x.d))return $('err').textContent='Fill in the first box.';if(g.kind==='client'){x.terms=num(x.terms);x.cis=num(x.cis)}else{if(!pence(x.p))return $('err').textContent='Enter a price, such as 45 or 45.50.';x.p=(pence(x.p)/100).toFixed(2);x.v=num(x.v)}
+  const id=g.id||mint(),c=F[g.kind].c;f=async()=>{await db.doc(c+'/'+id).set(x);D[c].set(id,x);if(g.kind==='client'&&view==='edit'&&ed){ed.clientId=id;ed.terms=x.terms;$('e-terms').value=x.terms;ed.cis=x.cis;$('e-cis').value=x.cis;clientOpts();touch()}}}
  $('dOk').disabled=true;try{await f();$('dlg').close();draw()}catch(z){$('err').textContent=why(z);$('dOk').disabled=false}});
 
 /* business */
-const BF=['name','legal','addr','phone','email','cono','reg','acname','bank','sort','acno','terms','prefix','next','vatno'];
+const BF=['name','legal','addr','phone','email','cono','reg','acname','bank','sort','acno','terms','prefix','next','vatno','utr'];
 function fillBiz(x){const b=x||{prefix:'INV-',terms:14,...D.biz,next:nextNo()};$('b-terms').innerHTML=termOpts;for(const k of BF)$('b-'+k).value=b[k]??'';$('b-vat').checked=!!b.vat;logo=b.logo||'';drawLogo();$('vatNo').hidden=!b.vat}
 const readBiz=()=>({...Object.fromEntries(BF.map(k=>[k,$('b-'+k).value.trim()])),vat:$('b-vat').checked,logo});
 function drawLogo(){$('logo').hidden=$('logoX').hidden=!logo;if(logo)$('logo').src=logo}
 $('biz').addEventListener('input',()=>{bizDirty=true;$('vatNo').hidden=!$('b-vat').checked});
 $('b-logo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const i=new Image();i.src=URL.createObjectURL(f);await i.decode();const k=Math.min(1,480/i.width,240/i.height),c=document.createElement('canvas');c.width=Math.max(1,i.width*k);c.height=Math.max(1,i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);logo=c.toDataURL('image/png');if(logo.length>9e4)logo=c.toDataURL('image/jpeg',.85);bizDirty=true;drawLogo()}catch{toast('That picture could not be read. Try a PNG or JPG.')}});
 $('biz').addEventListener('submit',async e=>{e.preventDefault();const x=readBiz();x.next=Math.floor(num(x.next));x.terms=num(x.terms);const m=top_();
- $('bErr').textContent=!x.name||!x.addr?'Your business name and address are needed.':x.next<=m?`Number ${m} is already used, so the next one must be ${m+1} or higher.`:x.vat&&!x.vatno?'Add your VAT number, or untick VAT registered.':'';if($('bErr').textContent)return;
+ $('bErr').textContent=!x.name||!x.addr?'Your business name and address are needed.':x.next<=m?`Number ${m} is already used, so the next one must be ${m+1} or higher.`:x.vat&&!x.vatno?'Add your VAT number, or untick VAT registered.':x.utr&&!/^\d{10}$/.test(x.utr=x.utr.replace(/\s/g,''))?'A UTR is 10 digits. Check it, or leave it blank.':'';if($('bErr').textContent)return;
  if(await tryIt(()=>db.doc('business/main').set(x),'Your details are saved')){D.biz=x;bizDirty=false}});
 
 /* clicks */
