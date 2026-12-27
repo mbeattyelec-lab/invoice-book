@@ -18,9 +18,11 @@ html.inapp .mbsf{display:none!important}
 </style><script>if(self!==top)document.documentElement.className="inapp"</script></head><body><main>
 <h1>Max Zs</h1><p class="m">Circuit breakers and RCBOs to BS EN 60898 and 61009, 230 V.</p>
 <div class="card">
+<label>Show</label><div class="opts" id="pct"></div>
+<p class="m" id="why" style="margin:8px 0 0"></p>
 <label>Type</label><div class="opts" id="type"></div>
 <label>Rating</label><div class="opts" id="rate"></div>
-<label for="zs">Your measured Zs in ohms (optional)</label><input id="zs" type="number" inputmode="decimal" min="0" step="any">
+<label for="zs" id="zsl"></label><input id="zs" type="number" inputmode="decimal" min="0" step="any">
 </div>
 <div class="card" id="out" aria-live="polite"></div>
 <p class="m">Calculated as 230 x 0.95 / trip current. The 80% figure allows for a test on a cold cable. Fuses and RCD limits are not covered. Check against BS 7671 before relying on it.</p>
@@ -28,20 +30,23 @@ html.inapp .mbsf{display:none!important}
 <span style="flex:none;background:#0e1420;border-radius:6px;padding:5px 6px"><img src="../cable-calculator/logo.png" alt="MBS Electrical Services Ltd" width="700" height="193" style="display:block;width:104px;height:auto"></span>
 <span>NAPIT registered · <a href="tel:07734006522" style="color:inherit;white-space:nowrap">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:inherit">www.mbselectrical.co.uk</a></span></div>
 </main><script>
-let type="B",rate=32;
+let type="B",rate=32,pct=80;
 const K={B:5,C:10,D:20},$=id=>document.getElementById(id);
 const down=v=>(Math.floor(v*100+1e-6)/100).toFixed(2);
 const max=(k,n)=>+(230*0.95/(k*n)).toFixed(2);
 function buttons(id,list,get,set,label){list.forEach(v=>{const b=document.createElement("button");b.type="button";b.textContent=label(v);
  b.onclick=()=>{set(v);mark();show()};b.dataset.v=v;$(id).append(b)})}
-function mark(){for(const[id,v]of[["type",type],["rate",rate]])for(const b of $(id).children)b.setAttribute("aria-pressed",b.dataset.v==String(v))}
+function mark(){for(const[id,v]of[["pct",pct],["type",type],["rate",rate]])for(const b of $(id).children)b.setAttribute("aria-pressed",b.dataset.v==String(v))}
 function show(){
- const m=max(K[type],rate),lim=down(m*0.8),z=$("zs").value===""?null:+$("zs").value;
- let h='<div>'+type+rate+': measured Zs no higher than</div><div class="big">'+lim+' \u03a9</div><div>80% of the BS 7671 maximum, '+m.toFixed(2)+' \u03a9'+(type==="D"?' (0.4 s)':'')+'</div>';
- if(type==="D"){const s=max(10,rate);h+='<div>For 5 s circuits: '+down(s*0.8)+' \u03a9 measured, '+s.toFixed(2)+' \u03a9 maximum</div>'}
- if(z!==null&&z>0)h+=z<=+lim?'<div class="big ok">Pass</div>':z<=m?'<div class="no"><strong>Over the 80% figure</strong>, but not over the maximum. Look into it.</div>':'<div class="big no">Fail</div>';
+ const cold=pct===80,m=max(K[type],rate),lim=cold?down(m*0.8):m.toFixed(2),z=$("zs").value===""?null:+$("zs").value;
+ $("why").textContent=cold?"Use 80% for your test readings. The cable is cold when you test it, and its resistance goes up when it warms under load, so this leaves room for that.":"Use 100% for design and calculations where the figure is already worked out at working temperature. It is the BS 7671 table limit. Do not judge a cold test reading against it.";
+ $("zsl").textContent=cold?"Your measured Zs in ohms (optional)":"Your calculated Zs at working temperature, in ohms (optional)";
+ let h='<div>'+type+rate+': '+(cold?'measured':'calculated')+' Zs no higher than</div><div class="big">'+lim+' \u03a9</div><div>'+(cold?'80% of the BS 7671 maximum, '+m.toFixed(2)+' \u03a9':'BS 7671 maximum (100%)')+(type==="D"?', 0.4 s':'')+'</div>';
+ if(type==="D"){const s=max(10,rate);h+='<div>For 5 s circuits: '+(cold?down(s*0.8):s.toFixed(2))+' \u03a9</div>'}
+ if(z!==null&&z>0)h+=z<=+lim?'<div class="big ok">Pass</div>':'<div class="big no">'+(cold&&z<=m?'Over 80%':'Fail')+'</div>';
  $("out").innerHTML=h;
 }
+buttons("pct",[80,100],0,v=>{pct=v;$("zs").value=""},v=>v+"%");
 buttons("type",["B","C","D"],0,v=>type=v,v=>"Type "+v);
 buttons("rate",[6,10,16,20,25,32,40,50,63],0,v=>rate=v,v=>v+" A");
 $("zs").addEventListener("input",show);mark();show();
