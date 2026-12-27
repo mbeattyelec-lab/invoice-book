@@ -14,7 +14,8 @@ input,select{width:100%;padding:12px;font:inherit;border:1px solid var(--line);b
 .opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .big{font-size:34px;font-weight:800;color:var(--acc)}table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.ok{color:var(--ok)}.no{color:var(--no)}
-</style></head><body><main>
+html.inapp .mbsf{display:none!important}
+</style><script>if(self!==top)document.documentElement.className="inapp"</script></head><body><main>
 <h1>Cable Calculator</h1><p class="m">Twin and earth, single phase 230 V. Test version.</p>
 <div class="card">
 <label for="load">Load</label><div class="row"><input id="load" type="number" inputmode="decimal" min="0" step="any"><select id="unit" aria-label="Load unit"><option value="A">A</option><option>kW</option></select></div>
@@ -27,8 +28,9 @@ td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.ok{co
 </div>
 <div class="card" id="out" aria-live="polite"></div>
 <p class="m">Grouping assumes bunched or enclosed circuits. Not checked: extra derating for cable surrounded by insulation, Zs and fault protection, ring finals, BS 3036 fuses. Check figures against BS 7671 before relying on them.</p>
-<div class="card" style="text-align:center"><div style="background:#0e1420;border-radius:8px;padding:8px 10px;width:180px;margin:0 auto 8px"><img src="logo.png" alt="MBS Electrical Services Ltd" width="700" height="193" style="display:block;width:100%;height:auto"></div>
-NAPIT registered<br><a href="tel:07734006522" style="color:var(--acc)">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:var(--acc)">www.mbselectrical.co.uk</a></div>
+<div class="mbsf" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;padding:10px 12px 14px;max-width:480px;font-size:12px;line-height:1.5">
+<span style="flex:none;background:#0e1420;border-radius:6px;padding:5px 6px"><img src="logo.png" alt="MBS Electrical Services Ltd" width="700" height="193" style="display:block;width:104px;height:auto"></span>
+<span>NAPIT registered · <a href="tel:07734006522" style="color:inherit;white-space:nowrap">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:inherit">www.mbselectrical.co.uk</a></span></div>
 </main><script>
 const CABLES=[
  {s:"1.0",mv:44,C:16,B:13,A:11.5,i:13},
