@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Adiabatic</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--fg:#0e1420;--mut:#59647a;--line:#d8deea;--acc:#2f63e6;--ok:#12753a;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#182133;--fg:#eef2fa;--mut:#a9b4ca;--line:#2c3852;--acc:#5b8cff;--ok:#5fd08a;--no:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto}h1{font-size:22px;margin:4px 0}p.m{color:var(--mut);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.row{display:flex;gap:8px}select{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{flex:1 0 64px;padding:11px 8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#method+.opts button{flex-basis:100%;text-align:left}.row .opts{flex:none;flex-wrap:nowrap}.row .opts button{flex:none;min-width:52px}
+.opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.big{font-size:34px;font-weight:800;color:var(--acc)}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.ok{color:var(--ok)}.no{color:var(--no)}
+html.inapp .mbsf{display:none!important}
+</style><style>h2{font-size:17px;margin:0 0 6px}ul{margin:0;padding-left:18px}li{margin-bottom:6px}#cab{display:none}#kb{width:100%;padding:12px;font:inherit;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#kl{border:1px solid var(--line);border-radius:8px;margin-top:4px;overflow:hidden}#kl[hidden]{display:none}
+#kl button{display:block;width:100%;padding:11px 12px;font:inherit;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--fg)}
+#kl button[aria-pressed=true]{background:var(--acc);color:#fff}
+</style><script>if(self!==top)document.documentElement.className="inapp"</script></head><body><main>
+<h1>Adiabatic equation</h1>
+<p class="m">Smallest protective conductor for a fault: S = √(I²t) ÷ k</p>
+<div class="card"><label>I know the</label><div class="opts" id="mode"></div>
+<label for="i" id="il">Fault current (amps)</label><input id="i" type="number" inputmode="decimal" min="0" step="any">
+<label for="t">Disconnection time (seconds)</label><div class="opts" id="ts" style="margin-bottom:6px"></div><input id="t" type="number" inputmode="decimal" min="0" step="any" value="0.1">
+<label for="kb">Conductor type (k value)</label><button type="button" id="kb" aria-expanded="false" aria-controls="kl"></button><div id="kl" hidden></div></div>
+<div class="card" id="r" aria-live="polite"></div>
+<p class="m">k values from BS 7671 tables 54.2 to 54.5. Take the trip time from the device curve. Under 0.1 s, check the maker's I²t figure instead.</p>
+<div class="mbsf" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;padding:10px 12px 14px;max-width:480px;font-size:12px;line-height:1.5">
+<span style="flex:none;background:#0e1420;border-radius:6px;padding:5px 6px"><img src="../cable-calculator/logo.png" alt="MBS Electrical Services Ltd" width="700" height="193" style="display:block;width:104px;height:auto"></span>
+<span>NAPIT registered 64191 · <a href="tel:07734006522" style="color:inherit;white-space:nowrap">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:inherit">www.mbselectrical.co.uk</a></span></div>
+</main><script>const $=id=>document.getElementById(id);
+const K=[[115,"Copper, 70°C PVC, core in a cable or bunched (twin and earth)"],[143,"Copper, 70°C PVC, separate single"],[143,"Copper, 90°C XLPE, core in a cable or bunched"],[176,"Copper, 90°C XLPE, separate single"],[51,"Steel armour, 70°C PVC cable"],[46,"Steel armour, 90°C XLPE cable"],[76,"Aluminium, 70°C PVC, core in a cable"],[94,"Aluminium, 90°C XLPE, core in a cable"]];
+let k=0,zs=false;
+function opts(id,list,on,fn){list.forEach((x,n)=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>{fn(x,n);mark()};$(id).append(b)})}
+function mark(){[...$("mode").children].forEach((b,n)=>b.setAttribute("aria-pressed",!!n===zs));for(const b of $("ts").children)b.setAttribute("aria-pressed",parseFloat(b.textContent)===+$("t").value);[...$("kl").children].forEach((b,n)=>b.setAttribute("aria-pressed",n===k));$("kb").textContent=K[k][1]+", k = "+K[k][0]+"  ▾";show()}
+function drop(o){$("kl").hidden=!o;$("kb").setAttribute("aria-expanded",o)}
+opts("mode",["Fault current","Zs"],0,(x,n)=>{if(zs!==!!n){zs=!!n;$("i").value="";$("il").textContent=zs?"Zs (ohms), fault current taken as 230 V ÷ Zs":"Fault current (amps)"}});
+opts("ts",["0.1 s","0.4 s","5 s"],0,x=>{$("t").value=parseFloat(x)});
+K.forEach((x,n)=>{const b=document.createElement("button");b.type="button";b.textContent=x[1]+", k = "+x[0];b.onclick=()=>{k=n;drop(false);mark()};$("kl").append(b)});
+$("kb").onclick=()=>drop($("kl").hidden);
+function show(){const v=+$("i").value,t=+$("t").value;if(!(v>0&&t>0)){$("r").textContent=zs?"Enter Zs and the time.":"Enter the fault current and the time.";return}
+const I=zs?230/v:v,S=Math.sqrt(I*I*t)/K[k][0],std=[1,1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240].find(a=>a>=S),steel=K[k][0]<60;
+$("r").innerHTML='<div class="m">Minimum area</div><div class="big">'+S.toFixed(2)+' mm²</div>'+(steel?"<div>Compare with the steel armour area in the maker's table.</div>":std?"<div>Next standard size up: <b>"+std+" mm²</b></div>":"<div>Bigger than 240 mm².</div>")+(zs?'<p class="m" style="margin:8px 0 0">Fault current used: '+Math.round(I)+" A</p>":"")+(t<0.1?'<p class="no" style="margin:8px 0 0">Under 0.1 s: use the maker\'s I²t figure.</p>':"")}
+$("i").oninput=show;$("t").oninput=mark;mark();</script></body></html>
