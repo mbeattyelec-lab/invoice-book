@@ -91,11 +91,13 @@ dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog .acts{margin-top
 @media(max-width:600px){.sums{grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:16px}.sums div:first-child b{font-size:44px}.sums b{font-size:20px}.sums{font-size:15px;line-height:1.3}.sums div:first-child{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) auto}.row>:nth-child(3){grid-column:1}.row>:nth-child(2){grid-column:1;grid-row:2}.row .amt{grid-column:2;grid-row:1}.row.three{grid-template-columns:minmax(0,1fr)}.row.three>*{grid-area:auto!important;text-align:left}.find,.two{grid-template-columns:minmax(0,1fr)}.line>*,.novat .line>*{grid-column:span 6}table{font-size:14px}}
 </style></head><body>
 <header><div class="bar"><strong>Invoice book</strong><nav id="nav" aria-label="Sections">
-<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a></nav></div></header>
+<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a></nav></div></header>
 <main>
 <section id="v-wait"><h1 id="waitT">Opening your invoices</h1><p id="waitP" style="margin-top:12px">One moment.</p></section>
 
 <section id="v-install" hidden><h1>Put this on your Home Screen first</h1><p style="margin-top:14px">Your invoices are kept on this phone, inside the Home Screen app. Anything typed in Safari stays in Safari and does not move across.</p><ol style="font-size:18px;padding-left:1.3em;line-height:1.9"><li>Tap the Share button in Safari. It may be behind the three dots.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Invoices</b> from your Home Screen.</li></ol><button data-a="look">Just have a look in Safari</button></section>
+
+<section id="v-calc" hidden><iframe id="calcF" title="MBS cable calculator" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:1500px"></iframe></section>
 
 <section id="v-invoices" hidden>
 <div class="top"><h1>Invoices</h1><button class="go" data-a="new">New invoice</button></div>
@@ -209,7 +211,8 @@ async function tryIt(f,ok){try{await f();if(ok)toast(ok);return true}catch(e){to
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function show(n){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+n;view=n;
  const sec={edit:'invoices',inv:'invoices'}[n]||n;for(const a of $('nav').children)a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
-function route(){if(!ready)return;if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
+function openCalc(){const f=$('calcF');if(!f.src){f.onload=()=>{const d=f.contentDocument,fit=()=>{if(f.offsetParent)f.style.height=d.documentElement.offsetHeight+'px'};new f.contentWindow.ResizeObserver(fit).observe(d.body);fit()};f.src='cable-calculator/'}}
+function route(){if(!ready)return;if(location.hash==='#calc'){if(view==='edit')flush();lastHash='calc';show('calc');openCalc();return}if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
  if(view==='edit'&&moved)flush();
  const m=h.match(/^(inv|edit)-(\w+)$/);
  if(m){cur=m[2];const v=D.invoices.get(cur);
