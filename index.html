@@ -100,9 +100,17 @@ dialog{border-radius:12px}
 .paper{--ink:#000;--soft:#f3f3f3}
 main{padding-bottom:24px}
 @media print{.mbsf{display:none!important}}
+#gbtn{font:inherit;color:var(--mut,inherit);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;cursor:pointer}
+#gbtn[aria-current]{color:var(--ink,inherit);font-weight:700;border-bottom-color:var(--red)}
+#gmenu{flex-basis:100%;width:100%;max-width:480px;margin:6px 0;border:1px solid #8884;border-radius:10px;overflow:hidden}
+#gmenu[hidden]{display:none}
+#gmenu a{display:block;padding:12px 14px;color:inherit;text-decoration:none;border-top:1px solid #8883}
+#gmenu a:first-child{border-top:0}
+#gmenu a[aria-current]{background:var(--red);color:#fff}
+@media print{#gmenu{display:none!important}}
 </style></head><body>
 <header><div class="bar"><strong>Sparky Tools</strong><nav id="nav" aria-label="Sections">
-<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a><a href="#zs">Max Zs</a><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a></nav></div></header>
+<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a><button type="button" id="gbtn" aria-expanded="false" aria-controls="gmenu">Guides ▾</button></nav><div id="gmenu" hidden><a href="#zs">Max Zs</a><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a><a href="#circuits">Circuits</a><a href="#bathroom">Bathroom zones</a></div></div></header>
 <main>
 <section id="v-wait"><h1 id="waitT">Opening your invoices</h1><p id="waitP" style="margin-top:12px">One moment.</p></section>
 
@@ -115,6 +123,8 @@ main{padding-bottom:24px}
 <section id="v-limits" hidden><iframe id="limitsF" title="Test limits" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
 
 <section id="v-eicr" hidden><iframe allow="web-share; clipboard-write" id="eicrF" title="EICR codes" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
+<section id="v-circuits" hidden><iframe id="circuitsF" title="Typical circuits" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
+<section id="v-bathroom" hidden><iframe id="bathroomF" title="Bathroom zones" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
 
 <section id="v-invoices" hidden>
 <div class="top"><h1>Invoices</h1><button class="go" data-a="new">New invoice</button></div>
@@ -177,7 +187,7 @@ main{padding-bottom:24px}
 </main>
 <div class="mbsf" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;padding:10px 12px 14px;max-width:480px;font-size:12px;line-height:1.5">
 <span style="flex:none;background:#0e1420;border-radius:6px;padding:5px 6px"><img src="cable-calculator/logo.png" alt="MBS Electrical Services Ltd" width="700" height="193" style="display:block;width:104px;height:auto"></span>
-<span>NAPIT registered · <a href="tel:07734006522" style="color:inherit;white-space:nowrap">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:inherit">www.mbselectrical.co.uk</a></span></div>
+<span>NAPIT registered 64191 · <a href="tel:07734006522" style="color:inherit;white-space:nowrap">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:inherit">www.mbselectrical.co.uk</a></span></div>
 <dialog id="dlg" aria-labelledby="dT"><form id="df"><h2 id="dT"></h2><div id="dB"></div><p id="err" role="alert"></p><div class="acts"><button class="go" id="dOk"></button><button type="button" id="dNo">Cancel</button><button type="button" class="bare" id="dDel" hidden>Delete</button></div></form></dialog>
 <div id="toast" role="status"></div>
 <script src="store.js"></script>
@@ -230,9 +240,13 @@ async function tryIt(f,ok){try{await f();if(ok)toast(ok);return true}catch(e){to
 /* views */
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function show(n){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+n;view=n;
- const sec={edit:'invoices',inv:'invoices'}[n]||n;for(const a of $('nav').children)a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ const sec={edit:'invoices',inv:'invoices'}[n]||n;for(const a of [...$('nav').children,...$('gmenu').children])a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ $('gmenu').querySelector('[aria-current]')?$('gbtn').setAttribute('aria-current','true'):$('gbtn').removeAttribute('aria-current');guides(false)}
+function guides(o){$('gmenu').hidden=!o;$('gbtn').setAttribute('aria-expanded',o)}
+$('gbtn').onclick=()=>guides($('gmenu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#gbtn,#gmenu a[aria-current]'))if(!e.target.closest('#gmenu'))guides(false)});
 function openCalc(id='calcF',src='cable-calculator/'){const f=$(id);if(!f.src){f.onload=()=>{const d=f.contentDocument,fit=()=>{if(f.offsetParent)f.style.height=d.documentElement.offsetHeight+'px'};new f.contentWindow.ResizeObserver(fit).observe(d.body);fit()};f.src=src}}
-function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/'],'#limits':['limits','limitsF','limits/'],'#eicr':['eicr','eicrF','eicr/']}[location.hash];if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
+function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/'],'#limits':['limits','limitsF','limits/'],'#eicr':['eicr','eicrF','eicr/'],'#circuits':['circuits','circuitsF','circuits/'],'#bathroom':['bathroom','bathroomF','bathroom/']}[location.hash];if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
  if(view==='edit'&&moved)flush();
  const m=h.match(/^(inv|edit)-(\w+)$/);
  if(m){cur=m[2];const v=D.invoices.get(cur);
