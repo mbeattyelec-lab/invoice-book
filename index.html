@@ -102,7 +102,7 @@ main{padding-bottom:24px}
 @media print{.mbsf{display:none!important}}
 </style></head><body>
 <header><div class="bar"><strong>Invoice book</strong><nav id="nav" aria-label="Sections">
-<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a><a href="#zs">Max Zs</a></nav></div></header>
+<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a><a href="#zs">Max Zs</a><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a></nav></div></header>
 <main>
 <section id="v-wait"><h1 id="waitT">Opening your invoices</h1><p id="waitP" style="margin-top:12px">One moment.</p></section>
 
@@ -111,6 +111,10 @@ main{padding-bottom:24px}
 <section id="v-calc" hidden><iframe id="calcF" title="MBS cable calculator" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:1500px"></iframe></section>
 
 <section id="v-zs" hidden><iframe id="zsF" title="Max Zs lookup" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
+
+<section id="v-limits" hidden><iframe id="limitsF" title="Test limits" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
+
+<section id="v-eicr" hidden><iframe id="eicrF" title="EICR codes" style="display:block;width:100%;max-width:512px;margin:auto;border:0;height:900px"></iframe></section>
 
 <section id="v-invoices" hidden>
 <div class="top"><h1>Invoices</h1><button class="go" data-a="new">New invoice</button></div>
@@ -228,7 +232,7 @@ function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function show(n){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+n;view=n;
  const sec={edit:'invoices',inv:'invoices'}[n]||n;for(const a of $('nav').children)a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 function openCalc(id='calcF',src='cable-calculator/'){const f=$(id);if(!f.src){f.onload=()=>{const d=f.contentDocument,fit=()=>{if(f.offsetParent)f.style.height=d.documentElement.offsetHeight+'px'};new f.contentWindow.ResizeObserver(fit).observe(d.body);fit()};f.src=src}}
-function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/']}[location.hash];if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
+function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/'],'#limits':['limits','limitsF','limits/'],'#eicr':['eicr','eicrF','eicr/']}[location.hash];if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}if(!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');const h=location.hash.slice(1)||'invoices',moved=h!==lastHash;lastHash=h;
  if(view==='edit'&&moved)flush();
  const m=h.match(/^(inv|edit)-(\w+)$/);
  if(m){cur=m[2];const v=D.invoices.get(cur);
