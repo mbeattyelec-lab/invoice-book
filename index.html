@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
-<title>Invoice book</title>
+<title>Sparky Tools</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Invoices">
@@ -101,7 +101,7 @@ dialog{border-radius:12px}
 main{padding-bottom:24px}
 @media print{.mbsf{display:none!important}}
 </style></head><body>
-<header><div class="bar"><strong>Invoice book</strong><nav id="nav" aria-label="Sections">
+<header><div class="bar"><strong>Sparky Tools</strong><nav id="nav" aria-label="Sections">
 <a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><a href="#calc">Calculator</a><a href="#zs">Max Zs</a><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a></nav></div></header>
 <main>
 <section id="v-wait"><h1 id="waitT">Opening your invoices</h1><p id="waitP" style="margin-top:12px">One moment.</p></section>
@@ -388,7 +388,7 @@ $('biz').addEventListener('submit',async e=>{e.preventDefault();const x=readBiz(
  if(await tryIt(()=>db.doc('business/main').set(x),'Your details are saved')){D.biz=x;bizDirty=false}});
 
 /* clicks */
-$('b-restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=window.local.check(JSON.parse(await f.text()))}catch(x){return toast(x?.say||'That is not an Invoice book backup.')}
+$('b-restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=window.local.check(JSON.parse(await f.text()))}catch(x){return toast(x?.say||'That is not a Sparky Tools backup.')}
  const n=Object.values(b.docs).filter(v=>v.num).length;ask('Replace everything on this device?',`The backup from ${nice(iso(new Date(b.made)))} has ${n} issued invoice${n===1?'':'s'}. This device has ${[...D.invoices.values()].filter(v=>v.num).length}, which will be replaced.`,'Replace',async()=>{await window.local.load(b);ed=null;bizDirty=false;go('invoices');toast('Backup restored')})});
 let looking=false;
 const A={look(){looking=true;route()},install(){const p=prompt_;prompt_=null;p?.prompt();draw()},

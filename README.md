@@ -1,4 +1,4 @@
-# Invoice book
+# Sparky Tools
 
 An invoicing app that runs in the browser and keeps everything on the device it is used on. No login, no server, no tracking.
 

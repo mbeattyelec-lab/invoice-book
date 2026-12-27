@@ -42,7 +42,7 @@ const KEY=/^(?:(?:invoices|clients|items)\/\w{1,40}|business\/main)$/;
 window.local={phone,android:/Android/.test(navigator.userAgent),toDisk,
  dump:()=>tx('readonly',(s,all)=>({app:'invoice-book',version:1,made:new Date().toISOString(),docs:Object.fromEntries([...all].filter(([k])=>KEY.test(k)))})),
  check(b){const e=Object.entries(b?.docs||{}),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
-  if(b?.app!=='invoice-book'||!obj(b.docs)||!e.every(([k,v])=>KEY.test(k)&&obj(v)&&(!k.startsWith('invoices/')||Array.isArray(v.lines)&&v.lines.every(obj))&&(!k.startsWith('clients/')||typeof v.name==='string')&&(!k.startsWith('items/')||typeof v.d==='string')))throw err('That is not an Invoice book backup.');
+  if(b?.app!=='invoice-book'||!obj(b.docs)||!e.every(([k,v])=>KEY.test(k)&&obj(v)&&(!k.startsWith('invoices/')||Array.isArray(v.lines)&&v.lines.every(obj))&&(!k.startsWith('clients/')||typeof v.name==='string')&&(!k.startsWith('items/')||typeof v.d==='string')))throw err('That is not a Sparky Tools backup.');
   return b},
  load:b=>tx('readwrite',s=>{s.clear();for(const[k,v]of Object.entries(b.docs))s.put(v,k)}),
  db:{doc,collection:c=>col(c)},downloads:{save}};
