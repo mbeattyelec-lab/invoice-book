@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>MBS Cable Calculator</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--fg:#0e1420;--mut:#59647a;--line:#d8deea;--acc:#2f63e6;--ok:#12753a;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#182133;--fg:#eef2fa;--mut:#a9b4ca;--line:#2c3852;--acc:#5b8cff;--ok:#5fd08a;--no:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto}h1{font-size:22px;margin:4px 0}p.m{color:var(--mut);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.row{display:flex;gap:8px}select{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{flex:1 0 64px;padding:11px 8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#method+.opts button{flex-basis:100%;text-align:left}.row .opts{flex:none;flex-wrap:nowrap}.row .opts button{flex:none;min-width:52px}
+.opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.big{font-size:34px;font-weight:800;color:var(--acc)}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.ok{color:var(--ok)}.no{color:var(--no)}
+</style></head><body><main>
+<h1>MBS Cable Calculator</h1><p class="m">Twin and earth, single phase 230 V. Test version.</p>
+<div class="card">
+<label for="load">Load</label><div class="row"><input id="load" type="number" inputmode="decimal" min="0" step="any"><select id="unit" aria-label="Load unit"><option value="A">A</option><option>kW</option></select></div>
+<label for="len">Cable length (metres)</label><input id="len" type="number" inputmode="decimal" min="0" step="any">
+<label for="method">Installation method</label><select id="method"><option value="C">Clipped direct (C)</option><option value="B">In conduit or trunking on a wall (B)</option><option value="A">In conduit in an insulated wall (A)</option><option value="i">Above a ceiling, up to 100 mm insulation (100)</option></select>
+<label for="ca">Air temperature</label><select id="ca"><option value="1.03">25°C</option><option value="1" selected>30°C</option><option value="0.94">35°C</option><option value="0.87">40°C</option><option value="0.79">45°C</option><option value="0.71">50°C</option></select>
+<label for="cg">Circuits bunched together (including this one)</label><select id="cg"><option value="1">1</option><option value="0.8">2</option><option value="0.7">3</option><option value="0.65">4</option><option value="0.6">5</option><option value="0.57">6</option><option value="0.54">7</option><option value="0.52">8</option><option value="0.5">9</option></select>
+<label for="pct">Voltage drop limit</label><select id="pct"><option value="5">5% (other circuits)</option><option value="3">3% (lighting)</option></select>
+<label for="dev">Protective device</label><select id="dev"><option value="auto">Pick for me</option></select>
+</div>
+<div class="card" id="out" aria-live="polite"></div>
+<p class="m">Grouping assumes bunched or enclosed circuits. Not checked: extra derating for cable surrounded by insulation, Zs and fault protection, ring finals, BS 3036 fuses. Check figures against BS 7671 before relying on them.</p>
+<div class="card" style="text-align:center"><strong>MBS Electrical Services Ltd</strong><br>NAPIT registered<br><a href="tel:07734006522" style="color:var(--acc)">07734 006522</a><br><a href="https://www.mbselectrical.co.uk" style="color:var(--acc)">www.mbselectrical.co.uk</a></div>
+</main><script>
+const CABLES=[
+ {s:"1.0",mv:44,C:16,B:13,A:11.5,i:13},
+ {s:"1.5",mv:29,C:20,B:16.5,A:14.5,i:16},
+ {s:"2.5",mv:18,C:27,B:23,A:20,i:21},
+ {s:"4",mv:11,C:37,B:30,A:26,i:27},
+ {s:"6",mv:7.3,C:47,B:38,A:32,i:34},
+ {s:"10",mv:4.4,C:64,B:52,A:44,i:45},
+ {s:"16",mv:2.8,C:85,B:69,A:57,i:57}];
+const DEVICES=[6,10,16,20,25,32,40,50,63];
+function calc(load,unit,len,method,pct,dev,ca=1,cg=1){
+ if(!(load>0)||!(len>0))return {error:"Enter the load and the cable length."};
+ const ib=unit==="kW"?load*1000/230:load;
+ const In=dev==="auto"?DEVICES.find(d=>d>=ib-1e-9):Number(dev);
+ if(!In)return {error:"Load is over 63 A. Outside this version."};
+ if(In<ib-1e-9)return {error:"The device is smaller than the load ("+ib.toFixed(1)+" A). Pick a bigger one."};
+ const max=230*pct/100;
+ const rows=CABLES.map(c=>{const vd=c.mv*ib*len/1000;const it=c[method]*ca*cg;return {s:c.s,it:Math.floor(it*10+1e-6)/10,vd,amps:it>=In-1e-9,drop:vd<=max+1e-9};});
+ return {ib,In,max,rows,best:rows.find(r=>r.amps&&r.drop)};
+}
+
+const $=id=>document.getElementById(id);
+DEVICES.forEach(d=>$("dev").add(new Option(d+" A",d)));
+function show(){
+ const r=calc(+$("load").value,$("unit").value,+$("len").value,$("method").value,+$("pct").value,$("dev").value,+$("ca").value,+$("cg").value);
+ if(r.error){$("out").textContent=r.error;return}
+ const b=r.best;
+ $("out").innerHTML=(b?'<div>Smallest cable</div><div class="big">'+b.s+' mm²</div><div>Voltage drop '+b.vd.toFixed(2)+' V ('+(b.vd/2.3).toFixed(2)+'%), limit '+r.max.toFixed(1)+' V</div>':'<div class="no">No twin and earth up to 16 mm² passes.</div>')
+ +'<div>Load '+r.ib.toFixed(1)+' A, device '+r.In+' A</div><table><tr><th>Size</th><th>Rating after corrections</th><th>Drop</th><th></th></tr>'
+ +r.rows.map(x=>'<tr><td>'+x.s+'</td><td>'+x.it+' A</td><td>'+x.vd.toFixed(2)+' V</td><td class="'+(x.amps&&x.drop?'ok">Pass':'no">'+(x.amps?'Drop too high':'Rating too low'))+'</td></tr>').join('')+'</table>';
+}
+document.querySelectorAll("select").forEach(s=>{
+ const g=document.createElement("div");g.className="opts";g.setAttribute("role","group");g.setAttribute("aria-label",s.getAttribute("aria-label")||s.labels[0].textContent);
+ [...s.options].forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o.text;b.setAttribute("aria-pressed",o.value===s.value);
+  b.onclick=()=>{s.value=o.value;[...g.children].forEach(x=>x.setAttribute("aria-pressed",x===b));show()};g.append(b)});
+ s.after(g);
+});
+document.querySelectorAll("input").forEach(e=>e.addEventListener("input",show));show();
+</script></body></html>
