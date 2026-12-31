@@ -1,0 +1,33 @@
+APP NAME
+Sparky Tools
+
+SHORT DESCRIPTION
+Cable calculators, wiring guides and invoices for UK electricians.
+
+FULL DESCRIPTION
+Sparky Tools puts everyday calculators, quick guides and simple invoicing in one free app for UK electricians.
+
+CALCULATORS
+• Cable size and volt drop
+• Max Zs
+• Adiabatic equation
+• Maximum demand
+• Conduit and trunking
+
+GUIDES
+• Test limits and EICR codes
+• Typical circuits and bathroom zones
+• RCD types, AFDDs and EV chargers
+• IP ratings, bonding and earthing
+• Fault finding and common questions
+
+INVOICES
+• Save clients and prices
+• VAT and CIS deductions
+• Add your own logo and share a PDF
+
+No account, no adverts and no tracking. Your invoices stay on your device, so save a backup regularly.
+
+Figures are a guide only. Always check them against your own copy of BS 7671. This app is independent and is not endorsed by the IET or BSI.
+
+Made by MBS Electrical Services Ltd, Portsmouth.
