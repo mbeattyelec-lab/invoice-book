@@ -108,23 +108,33 @@ main{padding-bottom:24px}
 .drop a:first-child{border-top:0}
 .drop a[aria-current]{background:var(--red);color:#fff}
 @media print{.drop{display:none!important}}
-.bar strong a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
-#v-home h2{margin:26px 0 10px}
+.bar strong a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.bar strong img{width:36px;height:36px;border-radius:9px;display:block}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tiles a{display:flex;align-items:center;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#182133);color:var(--ink);text-decoration:none;font-weight:600;line-height:1.25}
 .tiles a:hover{border-color:var(--red)}
-.tiles.main a{background:var(--red);border-color:var(--red);color:#fff}.tiles.main a:hover{background:#2450c4}
-</style></head><body>
-<header><div class="bar"><strong><a href="#home">Sparky Tools</a></strong><nav id="nav" aria-label="Sections">
-<a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><button type="button" id="cbtn" aria-expanded="false" aria-controls="cmenu">Calculators ▾</button><button type="button" id="gbtn" aria-expanded="false" aria-controls="gmenu">Guides ▾</button><a href="#walkround">WalkRound</a></nav><div id="cmenu" class="drop" hidden><a href="#calc">Cable size and volt drop</a><a href="#zs">Max Zs</a><a href="#adiabatic">Adiabatic equation</a><a href="#demand">Maximum demand</a><a href="#conduit">Conduit and trunking</a></div><div id="gmenu" class="drop" hidden><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a><a href="#circuits">Circuits</a><a href="#bathroom">Bathroom zones</a><a href="#rcd">RCD types</a><a href="#afdd">AFDDs</a><a href="#ev">EV chargers</a><a href="#ip">IP ratings</a><a href="#bonding">Bonding and earthing</a><a href="#faults">Fault finding</a><a href="#questions">Do I need it?</a></div></div></header>
+body[data-view=home] header,body[data-view=wait] header{display:none}
+.hero{text-align:center;margin:0 auto 24px}
+.hero img{width:148px;height:148px;border-radius:32px;display:block;margin:0 auto 16px}
+.hero p{margin:8px auto 0;color:var(--grey)}
+.tiles.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px;margin:0 auto}
+.tiles.six a{flex-direction:column;align-items:flex-start;justify-content:center;min-height:84px;padding:14px 16px;border-radius:12px;font-weight:800;font-size:18px}
+.tiles.six small{margin-top:3px;line-height:1.35}
+.tiles.six a.go{background:var(--red);border-color:var(--red);color:#fff}.tiles.six a.go:hover{background:#2450c4}.tiles.six a.go small{color:#fff}
+.more{max-width:560px;margin:14px auto 0;text-align:center}.more a{color:var(--ink);display:inline-block;padding:10px}
+@media(max-width:340px){.tiles.six{grid-template-columns:minmax(0,1fr)}}
+</style></head><body data-view="wait">
+<header><div class="bar"><strong><a href="#home"><img src="sparkies4-192.png" alt="" width="36" height="36">Sparky Tools</a></strong><nav id="nav" aria-label="Sections">
+<a href="#home">Home</a><a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a><button type="button" id="cbtn" aria-expanded="false" aria-controls="cmenu">Calculators ▾</button><button type="button" id="gbtn" aria-expanded="false" aria-controls="gmenu">Guides ▾</button><a href="#walkround">WalkRound</a></nav><div id="cmenu" class="drop" hidden><a href="#calc">Cable size and volt drop</a><a href="#zs">Max Zs</a><a href="#adiabatic">Adiabatic equation</a><a href="#demand">Maximum demand</a><a href="#conduit">Conduit and trunking</a></div><div id="gmenu" class="drop" hidden><a href="#limits">Test limits</a><a href="#eicr">EICR codes</a><a href="#circuits">Circuits</a><a href="#bathroom">Bathroom zones</a><a href="#rcd">RCD types</a><a href="#afdd">AFDDs</a><a href="#ev">EV chargers</a><a href="#ip">IP ratings</a><a href="#bonding">Bonding and earthing</a><a href="#faults">Fault finding</a><a href="#questions">Do I need it?</a></div></div></header>
 <main>
 <section id="v-wait"><h1 id="waitT">Opening Sparky Tools</h1><p id="waitP" style="margin-top:12px">One moment.</p></section>
 
-<section id="v-home" hidden><h1>What do you need?</h1>
-<h2>Calculators</h2><div class="tiles main" id="hCalc"></div>
-<h2>Invoices</h2><div class="tiles"><a href="#invoices">Invoices</a><a href="#clients">Clients</a><a href="#prices">Price list</a><a href="#business">My business</a></div>
-<h2>Guides</h2><div class="tiles" id="hGuide"></div>
-<h2>More from MBS</h2><div class="tiles"><a href="#walkround">WalkRound site reports</a></div></section>
+<section id="v-home" hidden><div class="hero"><img src="sparkies4-512.png" alt="" width="148" height="148"><h1>Sparky Tools</h1><p>Calculators, guides and invoices for electricians.</p></div>
+<div class="tiles six"><a class="go" href="#invoices">Invoices<small>Write, send and track</small></a><a href="#calculators">Calculators<small>Cable size, Zs and more</small></a><a href="#guides">Guides<small>Limits, codes and zones</small></a><a href="#clients">Clients<small>Names and addresses</small></a><a href="#prices">Price list<small>Your usual charges</small></a><a href="#business">My business<small>Your details and backup</small></a></div>
+<p class="more"><a href="#walkround">WalkRound, our site report app</a></p></section>
+
+<section id="v-calculators" hidden><div class="top"><h1>Calculators</h1></div><div class="tiles" id="hCalc"></div></section>
+<section id="v-guides" hidden><div class="top"><h1>Guides</h1></div><div class="tiles" id="hGuide"></div></section>
 
 <section id="v-install" hidden><h1>Put this on your Home Screen first</h1><p style="margin-top:14px">Your invoices are kept on this phone, inside the Home Screen app. Anything typed in Safari stays in Safari and does not move across.</p><ol style="font-size:18px;padding-left:1.3em;line-height:1.9"><li>Tap the Share button in Safari. It may be behind the three dots.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Sparky Tools</b> from your Home Screen.</li></ol><button data-a="look">Just have a look in Safari</button></section>
 
@@ -264,14 +274,14 @@ async function tryIt(f,ok){try{await f();if(ok)toast(ok);return true}catch(e){to
 /* views */
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 const MENUS=[['cbtn','cmenu'],['gbtn','gmenu']];
-function show(n){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+n;view=n;$('nav').hidden=n==='home';
+function show(n){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+n;view=n;document.body.dataset.view=n;
  const sec={edit:'invoices',inv:'invoices'}[n]||n;for(const a of [...$('nav').children,...$('cmenu').children,...$('gmenu').children])a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  for(const[b,m]of MENUS)$(m).querySelector('[aria-current]')?$(b).setAttribute('aria-current','true'):$(b).removeAttribute('aria-current');menu()}
 function menu(open){for(const[b,m]of MENUS){const o=m===open;$(m).hidden=!o;$(b).setAttribute('aria-expanded',o)}}
 for(const[b,m]of MENUS)$(b).onclick=()=>menu($(m).hidden?m:null);
 document.addEventListener('click',e=>{if(!e.target.closest('#cbtn,#gbtn,.drop'))menu()});
 function openCalc(id='calcF',src='cable-calculator/'){const f=$(id);if(!f.src){f.onload=()=>{const d=f.contentDocument,fit=()=>{if(f.offsetParent)f.style.height=d.documentElement.offsetHeight+'px'};new f.contentWindow.ResizeObserver(fit).observe(d.body);fit()};f.src=src}}
-function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/'],'#adiabatic':['adiabatic','adiabaticF','adiabatic/'],'#demand':['demand','demandF','max-demand/'],'#walkround':['walkround','walkroundF','walkround/'],'#privacy':['privacy','privacyF','privacy/'],'#conduit':['conduit','conduitF','conduit/'],'#limits':['limits','limitsF','limits/'],'#eicr':['eicr','eicrF','eicr/'],'#circuits':['circuits','circuitsF','circuits/'],'#bathroom':['bathroom','bathroomF','bathroom/'],'#rcd':['rcd','rcdF','rcd/'],'#ip':['ip','ipF','ip/'],'#afdd':['afdd','afddF','afdd/'],'#ev':['ev','evF','ev/'],'#bonding':['bonding','bondingF','bonding/'],'#faults':['faults','faultsF','faults/'],'#questions':['questions','questionsF','questions/']}[location.hash];if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}const h=location.hash.slice(1)||'home',moved=h!==lastHash;if(h!=='home'&&!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');lastHash=h;
+function route(){if(!ready)return;const tool={'#calc':['calc','calcF','cable-calculator/'],'#zs':['zs','zsF','max-zs/'],'#adiabatic':['adiabatic','adiabaticF','adiabatic/'],'#demand':['demand','demandF','max-demand/'],'#walkround':['walkround','walkroundF','walkround/'],'#privacy':['privacy','privacyF','privacy/'],'#conduit':['conduit','conduitF','conduit/'],'#limits':['limits','limitsF','limits/'],'#eicr':['eicr','eicrF','eicr/'],'#circuits':['circuits','circuitsF','circuits/'],'#bathroom':['bathroom','bathroomF','bathroom/'],'#rcd':['rcd','rcdF','rcd/'],'#ip':['ip','ipF','ip/'],'#afdd':['afdd','afddF','afdd/'],'#ev':['ev','evF','ev/'],'#bonding':['bonding','bondingF','bonding/'],'#faults':['faults','faultsF','faults/'],'#questions':['questions','questionsF','questions/']}[location.hash];const list={'#calculators':'calculators','#guides':'guides'}[location.hash];if(list){if(view==='edit')flush();lastHash=list;show(list);scrollTo(0,0);return}if(tool){if(view==='edit')flush();lastHash=tool[0];show(tool[0]);openCalc(tool[1],tool[2]);return}const h=location.hash.slice(1)||'home',moved=h!==lastHash;if(h!=='home'&&!looking&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches)return show('install');lastHash=h;
  if(view==='edit'&&moved)flush();
  const m=h.match(/^(inv|edit)-(\w+)$/);
  if(m){cur=m[2];const v=D.invoices.get(cur);
